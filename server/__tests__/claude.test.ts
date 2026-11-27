@@ -111,12 +111,29 @@ describe('claudeProvider', () => {
       expect(result?.event.kind).toBe('toolEnd');
     });
 
-    it('normalizes PostToolUseFailure to toolEnd (same as PostToolUse)', () => {
+    it('normalizes PostToolUseFailure to toolEnd flagged as failed', () => {
       const result = claudeProvider.normalizeHookEvent({
         hook_event_name: 'PostToolUseFailure',
         session_id: 'sess-1',
       });
       expect(result?.event.kind).toBe('toolEnd');
+      if (result?.event.kind === 'toolEnd') {
+        expect(result.event.failed).toBe(true);
+      } else {
+        expect.fail('expected toolEnd');
+      }
+    });
+
+    it('normalizes PostToolUse to a toolEnd that is not failed', () => {
+      const result = claudeProvider.normalizeHookEvent({
+        hook_event_name: 'PostToolUse',
+        session_id: 'sess-1',
+      });
+      if (result?.event.kind === 'toolEnd') {
+        expect(result.event.failed).toBeFalsy();
+      } else {
+        expect.fail('expected toolEnd');
+      }
     });
 
     it('normalizes Stop to turnEnd without awaitingInput (Done, not waiting)', () => {

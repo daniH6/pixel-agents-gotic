@@ -14,6 +14,7 @@ export type ServerMessage =
   | AgentSelected
   | ExistingAgents
   | AgentStatus
+  | AgentEmote
   | AgentToolStart
   | AgentToolDone
   | AgentToolsClear
@@ -139,6 +140,14 @@ export interface AgentStatus {
 }
 
 export type AgentActivityStatus = 'active' | 'waiting';
+
+export interface AgentEmote {
+  type: 'agentEmote';
+  id: number;
+  emote: AgentEmoteKind;
+}
+
+export type AgentEmoteKind = 'success' | 'failure';
 
 export interface AgentToolStart {
   type: 'agentToolStart';

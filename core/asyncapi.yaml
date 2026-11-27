@@ -86,6 +86,7 @@ components:
         - $ref: '#/components/schemas/ExistingAgents'
         # Agent status / tool activity
         - $ref: '#/components/schemas/AgentStatus'
+        - $ref: '#/components/schemas/AgentEmote'
         - $ref: '#/components/schemas/AgentToolStart'
         - $ref: '#/components/schemas/AgentToolDone'
         - $ref: '#/components/schemas/AgentToolsClear'
@@ -296,6 +297,26 @@ components:
             Only meaningful when status is "waiting". True when the agent went
             idle waiting on the user (drives the "Waiting for input" label);
             absent/false means the agent finished its turn ("Done").
+
+    AgentEmote:
+      description: >-
+        A short-lived reaction over an agent's head: a tool failed, or a turn that
+        used tools finished on its own. Purely visual; carries no tool or prompt content.
+      type: object
+      additionalProperties: false
+      required: [type, id, emote]
+      properties:
+        type:
+          const: agentEmote
+        id:
+          type: integer
+        emote:
+          $ref: '#/components/schemas/AgentEmoteKind'
+
+    AgentEmoteKind:
+      description: Which reaction an agentEmote shows.
+      type: string
+      enum: [success, failure]
 
     AgentActivityStatus:
       description: Activity state of an agent.

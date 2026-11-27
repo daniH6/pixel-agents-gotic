@@ -331,10 +331,9 @@ export class HookEventHandler {
       case 'toolStart':
         return this.handlePreToolUse(normEvent, agent, agentId);
       case 'toolEnd':
-        // Both PostToolUse and PostToolUseFailure normalize to toolEnd. Distinguishing
-        // them inside handlers would require extra info; the existing behavior was
-        // identical for both (agentToolDone + clear currentHookToolId), so one branch suffices.
-        return this.handlePostToolUse(agent, agentId);
+        // PostToolUse and PostToolUseFailure share toolEnd; `failed` tells them apart
+        // (agentToolDone + clear currentHookToolId for both, plus a failure emote).
+        return this.handlePostToolUse(agent, agentId, normEvent.failed === true);
       case 'subagentStart':
         return this.provider.team ? this.handleSubagentStart(event, agent, agentId) : undefined;
       case 'subagentEnd':
@@ -465,7 +464,12 @@ export class HookEventHandler {
    * Stop hook handles the idle transition. This is here for completeness and
    * to serve as a confirmation event for pending external sessions.
    */
-  private handlePostToolUse(agent: AgentState, agentId: number): void {
+  private handlePostToolUse(agent: AgentState, agentId: number, failed = false): void {
+    // A failed tool shows the failure emote. Suppressed with inline teammates for the
+    // same reason as the tool display: hook events are ambiguous between lead and teammates.
+    if (failed && !hasInlineTeammates(agentId, this.agents)) {
+      this.agents.broadcast({ type: 'agentEmote', id: agentId, emote: 'failure' });
+    }
     if (agent.currentHookToolId) {
       // Suppress tool display when lead has inline teammates (see handlePreToolUse)
       if (!hasInlineTeammates(agentId, this.agents)) {
@@ -480,9 +484,8 @@ export class HookEventHandler {
     }
   }
 
-  // NOTE: PostToolUseFailure used to have its own handler. The behavior was identical
-  // to PostToolUse (emit agentToolDone, clear currentHookToolId). Both now normalize to
-  // the 'toolEnd' AgentEvent kind and share handlePostToolUse.
+  // NOTE: PostToolUseFailure shares handlePostToolUse with PostToolUse via the 'toolEnd'
+  // AgentEvent kind; `failed` adds the failure emote on top of the same cleanup.
 
   /**
    * Handle SubagentStart: notify webview that a sub-agent is spawning.
@@ -650,7 +653,13 @@ export class HookEventHandler {
 
   /** Handle Stop: Claude finished responding, mark agent as waiting. */
   private handleStop(agent: AgentState, agentId: number, awaitingInput = false): void {
+    // A turn that used tools and ended on its own (Stop, not idle_prompt) is a success.
+    // Read hadToolsInTurn BEFORE markAgentWaiting resets it.
+    const succeeded = !awaitingInput && agent.hadToolsInTurn;
     this.markAgentWaiting(agent, agentId, awaitingInput);
+    if (succeeded && !hasInlineTeammates(agentId, this.agents)) {
+      this.agents.broadcast({ type: 'agentEmote', id: agentId, emote: 'success' });
+    }
   }
 
   /**

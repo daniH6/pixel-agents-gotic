@@ -597,6 +597,69 @@ describe('HookEventHandler', () => {
     expect(agent.currentHookToolId).toBeUndefined();
   });
 
+  // ── Emotes (failure / success) ───────────────────────────────
+
+  it('PostToolUseFailure sends a failure emote', () => {
+    const agent = createTestAgent({ id: 1 });
+    agent.currentHookToolId = 'hook-789';
+    agents.set(1, agent);
+    handler.registerAgent('sess-1', 1);
+
+    handler.handleEvent('claude', { hook_event_name: 'PostToolUseFailure', session_id: 'sess-1' });
+
+    const emote = mockWebview.messages.find((m) => m.type === 'agentEmote');
+    expect(emote).toEqual({ type: 'agentEmote', id: 1, emote: 'failure' });
+  });
+
+  it('PostToolUse sends no emote', () => {
+    const agent = createTestAgent({ id: 1 });
+    agent.currentHookToolId = 'hook-790';
+    agents.set(1, agent);
+    handler.registerAgent('sess-1', 1);
+
+    handler.handleEvent('claude', { hook_event_name: 'PostToolUse', session_id: 'sess-1' });
+
+    expect(mockWebview.messages.find((m) => m.type === 'agentEmote')).toBeUndefined();
+  });
+
+  it('Stop after a turn that used tools sends a success emote', () => {
+    const agent = createTestAgent({ id: 1 });
+    agent.hadToolsInTurn = true;
+    agents.set(1, agent);
+    handler.registerAgent('sess-1', 1);
+
+    handler.handleEvent('claude', { hook_event_name: 'Stop', session_id: 'sess-1' });
+
+    const emote = mockWebview.messages.find((m) => m.type === 'agentEmote');
+    expect(emote).toEqual({ type: 'agentEmote', id: 1, emote: 'success' });
+  });
+
+  it('Stop after a turn without tools sends no emote', () => {
+    const agent = createTestAgent({ id: 1 });
+    agent.hadToolsInTurn = false;
+    agents.set(1, agent);
+    handler.registerAgent('sess-1', 1);
+
+    handler.handleEvent('claude', { hook_event_name: 'Stop', session_id: 'sess-1' });
+
+    expect(mockWebview.messages.find((m) => m.type === 'agentEmote')).toBeUndefined();
+  });
+
+  it('idle_prompt (awaiting input) sends no success emote even after tools', () => {
+    const agent = createTestAgent({ id: 1 });
+    agent.hadToolsInTurn = true;
+    agents.set(1, agent);
+    handler.registerAgent('sess-1', 1);
+
+    handler.handleEvent('claude', {
+      hook_event_name: 'Notification',
+      notification_type: 'idle_prompt',
+      session_id: 'sess-1',
+    });
+
+    expect(mockWebview.messages.find((m) => m.type === 'agentEmote')).toBeUndefined();
+  });
+
   // ── Pending external session confirmation ────────────────────
 
   it('confirmation event creates pending external session and delivers event', () => {

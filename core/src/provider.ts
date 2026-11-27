@@ -23,7 +23,13 @@ export type AgentEvent =
        *  sub-agent characters for teammate spawns. */
       runInBackground?: boolean;
     }
-  | { kind: 'toolEnd'; toolId: string }
+  | {
+      kind: 'toolEnd';
+      toolId: string;
+      /** True when the tool call failed (Claude's PostToolUseFailure). Absent/false
+       *  = it finished normally. Drives the character's "failure" emote. */
+      failed?: boolean;
+    }
   | {
       kind: 'turnEnd';
       /** True when the turn ended because the agent went idle waiting on the
