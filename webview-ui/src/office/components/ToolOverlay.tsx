@@ -23,6 +23,7 @@ import { ContextBar } from '../ContextBar.js';
 import { contextLeft } from '../contextGauge.js';
 import type { OfficeState } from '../engine/officeState.js';
 import { overlayProjection } from '../projection.js';
+import { ACTIVITY_BUBBLE_SPRITES } from '../sprites/activityBubbles.js';
 import { getCachedSprite } from '../sprites/spriteCache.js';
 import {
   BUBBLE_FAILURE_SPRITE,
@@ -30,6 +31,7 @@ import {
   BUBBLE_THINKING_SPRITE,
   BUBBLE_WAITING_SPRITE,
 } from '../sprites/spriteData.js';
+import { classifyActivity } from '../toolUtils.js';
 import type { ToolActivity } from '../types.js';
 import { CharacterState } from '../types.js';
 
@@ -177,8 +179,17 @@ export function ToolOverlay({
         let bubbleNode = null;
         // Screen y of the bubble's top edge, when one shows: the label stacks above it.
         let bubbleTop: number | null = null;
-        if (ch.bubbleType && !(ch.bubbleType === 'waiting' && ch.waitingAwaitingInput)) {
-          const cachedBubble = getCachedSprite(BUBBLE_SPRITES[ch.bubbleType], zoom);
+        // No real bubble showing: a running tool gets its activity icon instead.
+        const activityKind =
+          ch.bubbleType === null && !isSub ? classifyActivity(ch.currentTool) : null;
+        const bubbleSprite =
+          ch.bubbleType && !(ch.bubbleType === 'waiting' && ch.waitingAwaitingInput)
+            ? BUBBLE_SPRITES[ch.bubbleType]
+            : activityKind
+              ? ACTIVITY_BUBBLE_SPRITES[activityKind]
+              : null;
+        if (bubbleSprite) {
+          const cachedBubble = getCachedSprite(bubbleSprite, zoom);
           const bubbleSittingOff = ch.state === CharacterState.TYPE ? BUBBLE_SITTING_OFFSET_PX : 0;
           const alpha =
             (ch.bubbleType === 'waiting' || ch.bubbleType === 'failure') &&
