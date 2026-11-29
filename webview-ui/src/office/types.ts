@@ -216,6 +216,8 @@ export interface Character extends Blinker {
   /** True while the agent is active but no tool is running (the model is reasoning
    *  between tools). Set from the tool list; drives the delayed "thinking" bubble. */
   betweenTools: boolean;
+  /** Last tool of the current turn failed; turn-end bubble becomes the red X. */
+  lastToolFailed: boolean;
   /** Seconds spent between tools without a bubble showing (resets when a tool starts). */
   thinkingSec: number;
   /** Only meaningful while bubbleType === 'waiting': true when the agent went

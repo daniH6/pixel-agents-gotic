@@ -81,6 +81,7 @@ export function createCharacter(
     seatId,
     bubbleType: null,
     betweenTools: false,
+    lastToolFailed: false,
     thinkingSec: 0,
     bubbleTimer: 0,
     seatTimer: 0,

@@ -78,6 +78,7 @@ function makeChar(id: number, col: number, row: number): Character {
     seatId: null,
     bubbleType: null,
     betweenTools: false,
+    lastToolFailed: false,
     thinkingSec: 0,
     bubbleTimer: 0,
     seatTimer: 0,

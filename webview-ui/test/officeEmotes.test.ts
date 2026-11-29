@@ -23,11 +23,35 @@ describe('failure bubble', () => {
     expect(os.characters.get(1)?.bubbleType).toBeNull();
   });
 
-  it('does not cover a permission prompt', () => {
+  it('replaces a lingering permission prompt (the tool already ran)', () => {
     const os = officeWithAgent();
     os.showPermissionBubble(1);
     os.showFailureBubble(1);
-    expect(os.characters.get(1)?.bubbleType).toBe('permission');
+    expect(os.characters.get(1)?.bubbleType).toBe('failure');
+  });
+
+  it('turn end after a failed tool shows the red X, not the green check', () => {
+    const os = officeWithAgent();
+    os.showPermissionBubble(1);
+    os.showFailureBubble(1);
+    run(os, FAILURE_BUBBLE_DURATION_SEC + 0.3);
+    os.showWaitingBubble(1);
+    expect(os.characters.get(1)?.bubbleType).toBe('failure');
+  });
+
+  it('turn end after a new successful tool shows the green check', () => {
+    const os = officeWithAgent();
+    os.showFailureBubble(1);
+    os.setAgentTool(1, 'Read');
+    os.showWaitingBubble(1);
+    expect(os.characters.get(1)?.bubbleType).toBe('waiting');
+  });
+
+  it('turn end awaiting input keeps the input bubble even after a failure', () => {
+    const os = officeWithAgent();
+    os.showFailureBubble(1);
+    os.showWaitingBubble(1, true);
+    expect(os.characters.get(1)?.bubbleType).toBe('waiting');
   });
 
   it('does not cover a finished-turn bubble', () => {

@@ -983,6 +983,7 @@ export class OfficeState {
     const ch = this.characters.get(id);
     if (ch) {
       ch.currentTool = tool;
+      if (tool) ch.lastToolFailed = false;
     }
   }
 
@@ -1005,18 +1006,22 @@ export class OfficeState {
   showWaitingBubble(id: number, awaitingInput = false): void {
     const ch = this.characters.get(id);
     if (ch) {
-      ch.bubbleType = 'waiting';
+      // Turn ended but the last tool failed: show the red X instead of a "all good" check.
+      const failed = ch.lastToolFailed && !awaitingInput;
+      ch.bubbleType = failed ? 'failure' : 'waiting';
       ch.waitingAwaitingInput = awaitingInput;
       ch.bubbleTimer = WAITING_BUBBLE_DURATION_SEC;
+      ch.lastToolFailed = false;
     }
   }
 
-  /** A tool failed: show the red X briefly. Never covers a permission prompt or a
-   *  finished-turn bubble, which carry more information. */
+  /** A tool failed: show the red X briefly. Replaces a permission prompt (the tool already
+   *  ran, so the prompt is resolved) but never a finished-turn bubble. */
   showFailureBubble(id: number): void {
     const ch = this.characters.get(id);
     if (!ch) return;
-    if (ch.bubbleType !== null && ch.bubbleType !== 'thinking') return;
+    ch.lastToolFailed = true;
+    if (ch.bubbleType === 'waiting' || ch.bubbleType === 'failure') return;
     ch.bubbleType = 'failure';
     ch.bubbleTimer = FAILURE_BUBBLE_DURATION_SEC;
     ch.thinkingSec = 0;
