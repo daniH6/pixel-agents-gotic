@@ -2,8 +2,10 @@ import { SEATED_FRAME, SHEET_FRAMES } from '../../../../core/src/assets/seatedFr
 import { DEFAULT_CHARACTER_PROFILES } from '../../../../core/src/defaultCharacterProfiles.js';
 import type { Direction, SpriteData } from '../types.js';
 import { Direction as Dir } from '../types.js';
+import bubbleFailureData from './bubble-failure.json';
 import bubblePermissionData from './bubble-permission.json';
 import bubblePetData from './bubble-pet.json';
+import bubbleThinkingData from './bubble-thinking.json';
 import bubbleWaitingData from './bubble-waiting.json';
 
 // ── Speech Bubble Sprites ───────────────────────────────────────
@@ -22,6 +24,12 @@ export const BUBBLE_PERMISSION_SPRITE: SpriteData = resolveBubbleSprite(bubblePe
 
 /** Waiting bubble: white square with green checkmark, and a tail pointer (11x13) */
 export const BUBBLE_WAITING_SPRITE: SpriteData = resolveBubbleSprite(bubbleWaitingData);
+
+/** Failure bubble: white square with a red X, and a tail pointer (11x13) */
+export const BUBBLE_FAILURE_SPRITE: SpriteData = resolveBubbleSprite(bubbleFailureData);
+
+/** Thinking bubble: white square with three blue dots, and a tail pointer (11x13) */
+export const BUBBLE_THINKING_SPRITE: SpriteData = resolveBubbleSprite(bubbleThinkingData);
 
 /** Heart bubble: pet petting feedback (11x13) */
 export const BUBBLE_HEART_SPRITE: SpriteData = resolveBubbleSprite(bubblePetData);

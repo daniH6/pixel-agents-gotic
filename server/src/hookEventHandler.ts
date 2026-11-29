@@ -653,13 +653,7 @@ export class HookEventHandler {
 
   /** Handle Stop: Claude finished responding, mark agent as waiting. */
   private handleStop(agent: AgentState, agentId: number, awaitingInput = false): void {
-    // A turn that used tools and ended on its own (Stop, not idle_prompt) is a success.
-    // Read hadToolsInTurn BEFORE markAgentWaiting resets it.
-    const succeeded = !awaitingInput && agent.hadToolsInTurn;
     this.markAgentWaiting(agent, agentId, awaitingInput);
-    if (succeeded && !hasInlineTeammates(agentId, this.agents)) {
-      this.agents.broadcast({ type: 'agentEmote', id: agentId, emote: 'success' });
-    }
   }
 
   /**

@@ -212,7 +212,12 @@ export interface Character extends Blinker {
   /** Assigned seat uid, or null if no seat */
   seatId: string | null;
   /** Active speech bubble type, or null if none showing */
-  bubbleType: 'permission' | 'waiting' | null;
+  bubbleType: 'permission' | 'waiting' | 'failure' | 'thinking' | null;
+  /** True while the agent is active but no tool is running (the model is reasoning
+   *  between tools). Set from the tool list; drives the delayed "thinking" bubble. */
+  betweenTools: boolean;
+  /** Seconds spent between tools without a bubble showing (resets when a tool starts). */
+  thinkingSec: number;
   /** Only meaningful while bubbleType === 'waiting': true when the agent went
    *  idle waiting on the user (surfaces the "Waiting for input" label);
    *  false/undefined when the agent simply finished its turn (checkmark only,

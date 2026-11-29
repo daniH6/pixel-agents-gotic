@@ -300,8 +300,9 @@ components:
 
     AgentEmote:
       description: >-
-        A short-lived reaction over an agent's head: a tool failed, or a turn that
-        used tools finished on its own. Purely visual; carries no tool or prompt content.
+        A short-lived reaction over an agent's head (today: a tool failed). Purely
+        visual; carries no tool or prompt content. A finished turn is not an emote: it
+        already shows the checkmark bubble through agentStatus.
       type: object
       additionalProperties: false
       required: [type, id, emote]
@@ -316,7 +317,7 @@ components:
     AgentEmoteKind:
       description: Which reaction an agentEmote shows.
       type: string
-      enum: [success, failure]
+      enum: [failure]
 
     AgentActivityStatus:
       description: Activity state of an agent.

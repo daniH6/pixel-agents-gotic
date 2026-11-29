@@ -11,7 +11,7 @@ declare global {
         id: number;
         matrixEffect: 'spawn' | 'despawn' | null;
         agentName?: string;
-        bubbleType: 'permission' | 'waiting' | null;
+        bubbleType: 'permission' | 'waiting' | 'failure' | 'thinking' | null;
         waitingAwaitingInput?: boolean;
         isHeadless?: boolean;
         isGreeter?: boolean;

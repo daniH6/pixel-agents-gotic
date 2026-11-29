@@ -4,6 +4,7 @@ import {
   CHARACTER_HIT_HEIGHT,
   CHARACTER_SITTING_OFFSET_PX,
   DISMISS_BUBBLE_FAST_FADE_SEC,
+  FAILURE_BUBBLE_DURATION_SEC,
   FURNITURE_ANIM_INTERVAL_SEC,
   GREETER_ID,
   GREETER_TILE_MARGIN,
@@ -12,6 +13,7 @@ import {
   MAX_PET_ID_LENGTH,
   PET_HIT_HALF_WIDTH,
   PET_HIT_HEIGHT,
+  THINKING_BUBBLE_DELAY_SEC,
   WAITING_BUBBLE_DURATION_SEC,
 } from '../../constants.js';
 import { contextUsedShare } from '../contextGauge.js';
@@ -1009,14 +1011,40 @@ export class OfficeState {
     }
   }
 
+  /** A tool failed: show the red X briefly. Never covers a permission prompt or a
+   *  finished-turn bubble, which carry more information. */
+  showFailureBubble(id: number): void {
+    const ch = this.characters.get(id);
+    if (!ch) return;
+    if (ch.bubbleType !== null && ch.bubbleType !== 'thinking') return;
+    ch.bubbleType = 'failure';
+    ch.bubbleTimer = FAILURE_BUBBLE_DURATION_SEC;
+    ch.thinkingSec = 0;
+  }
+
+  /** Whether the agent is between tools (active, none running). The "thinking" bubble
+   *  appears after THINKING_BUBBLE_DELAY_SEC of this, and goes away as soon as it ends. */
+  setAgentBetweenTools(id: number, between: boolean): void {
+    const ch = this.characters.get(id);
+    if (!ch) return;
+    ch.betweenTools = between;
+    if (!between) {
+      ch.thinkingSec = 0;
+      if (ch.bubbleType === 'thinking') {
+        ch.bubbleType = null;
+        ch.bubbleTimer = 0;
+      }
+    }
+  }
+
   /** Dismiss bubble on click — permission: instant, waiting: quick fade */
   dismissBubble(id: number): void {
     const ch = this.characters.get(id);
     if (!ch || !ch.bubbleType) return;
-    if (ch.bubbleType === 'permission') {
+    if (ch.bubbleType === 'permission' || ch.bubbleType === 'thinking') {
       ch.bubbleType = null;
       ch.bubbleTimer = 0;
-    } else if (ch.bubbleType === 'waiting') {
+    } else if (ch.bubbleType === 'waiting' || ch.bubbleType === 'failure') {
       // Trigger immediate fade (0.3s remaining)
       ch.bubbleTimer = Math.min(ch.bubbleTimer, DISMISS_BUBBLE_FAST_FADE_SEC);
     }
@@ -1239,10 +1267,27 @@ export class OfficeState {
         );
       }
 
-      // Tick bubble timer for waiting bubbles
-      if (ch.bubbleType === 'waiting') {
+      // Tick bubble timer for the timed bubbles (finished turn, failed tool)
+      if (ch.bubbleType === 'waiting' || ch.bubbleType === 'failure') {
         ch.bubbleTimer -= dt;
         if (ch.bubbleTimer <= 0) {
+          ch.bubbleType = null;
+          ch.bubbleTimer = 0;
+        }
+      }
+
+      // "Thinking": active, no tool running, nothing else showing for a moment.
+      if (ch.betweenTools && ch.isActive && !ch.isSubagent) {
+        if (ch.bubbleType === null) {
+          ch.thinkingSec += dt;
+          if (ch.thinkingSec >= THINKING_BUBBLE_DELAY_SEC) {
+            ch.bubbleType = 'thinking';
+            ch.bubbleTimer = 0;
+          }
+        }
+      } else {
+        ch.thinkingSec = 0;
+        if (ch.bubbleType === 'thinking') {
           ch.bubbleType = null;
           ch.bubbleTimer = 0;
         }

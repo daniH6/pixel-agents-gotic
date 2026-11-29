@@ -24,7 +24,12 @@ import { contextLeft } from '../contextGauge.js';
 import type { OfficeState } from '../engine/officeState.js';
 import { overlayProjection } from '../projection.js';
 import { getCachedSprite } from '../sprites/spriteCache.js';
-import { BUBBLE_PERMISSION_SPRITE, BUBBLE_WAITING_SPRITE } from '../sprites/spriteData.js';
+import {
+  BUBBLE_FAILURE_SPRITE,
+  BUBBLE_PERMISSION_SPRITE,
+  BUBBLE_THINKING_SPRITE,
+  BUBBLE_WAITING_SPRITE,
+} from '../sprites/spriteData.js';
 import type { ToolActivity } from '../types.js';
 import { CharacterState } from '../types.js';
 
@@ -47,12 +52,20 @@ interface ToolOverlayProps {
   alwaysShowOverlay: boolean;
 }
 
+/** The sprite each character bubble type draws. */
+const BUBBLE_SPRITES = {
+  permission: BUBBLE_PERMISSION_SPRITE,
+  waiting: BUBBLE_WAITING_SPRITE,
+  failure: BUBBLE_FAILURE_SPRITE,
+  thinking: BUBBLE_THINKING_SPRITE,
+} as const;
+
 /** Derive a short human-readable activity string from tools/status */
 function getActivityText(
   agentId: number,
   agentTools: Record<number, ToolActivity[]>,
   isActive: boolean,
-  bubbleType: 'permission' | 'waiting' | null,
+  bubbleType: 'permission' | 'waiting' | 'failure' | 'thinking' | null,
   waitingAwaitingInput: boolean,
 ): string {
   if (bubbleType === 'permission') return 'Needs approval';
@@ -165,13 +178,11 @@ export function ToolOverlay({
         // Screen y of the bubble's top edge, when one shows: the label stacks above it.
         let bubbleTop: number | null = null;
         if (ch.bubbleType && !(ch.bubbleType === 'waiting' && ch.waitingAwaitingInput)) {
-          const cachedBubble = getCachedSprite(
-            ch.bubbleType === 'permission' ? BUBBLE_PERMISSION_SPRITE : BUBBLE_WAITING_SPRITE,
-            zoom,
-          );
+          const cachedBubble = getCachedSprite(BUBBLE_SPRITES[ch.bubbleType], zoom);
           const bubbleSittingOff = ch.state === CharacterState.TYPE ? BUBBLE_SITTING_OFFSET_PX : 0;
           const alpha =
-            ch.bubbleType === 'waiting' && ch.bubbleTimer < BUBBLE_FADE_DURATION_SEC
+            (ch.bubbleType === 'waiting' || ch.bubbleType === 'failure') &&
+            ch.bubbleTimer < BUBBLE_FADE_DURATION_SEC
               ? ch.bubbleTimer / BUBBLE_FADE_DURATION_SEC
               : 1;
           bubbleTop =

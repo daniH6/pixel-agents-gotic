@@ -147,7 +147,7 @@ export interface AgentEmote {
   emote: AgentEmoteKind;
 }
 
-export type AgentEmoteKind = 'success' | 'failure';
+export type AgentEmoteKind = 'failure';
 
 export interface AgentToolStart {
   type: 'agentToolStart';

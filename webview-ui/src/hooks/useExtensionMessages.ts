@@ -633,6 +633,10 @@ export function useExtensionMessages(
           os.showWaitingBubble(id, msg.awaitingInput === true);
           playDoneSound();
         }
+      } else if (msg.type === 'agentEmote') {
+        // `failure` is the only emote drawn: a finished turn already shows the green
+        // checkmark bubble (agentStatus waiting), so a success emote would repeat it.
+        if (msg.emote === 'failure') os.showFailureBubble(msg.id as number);
       } else if (msg.type === 'agentToolPermission') {
         const id = msg.id as number;
         setAgentTools((prev) => {
@@ -936,6 +940,18 @@ export function useExtensionMessages(
       }
     }
   }, [subagentTools, subagentCharacters, getOfficeState]);
+
+  // "Thinking": an agent that is working (not waiting) whose every tracked tool is done
+  // is between tools, reasoning. The office shows the thinking bubble after a short delay.
+  useEffect(() => {
+    const os = getOfficeState();
+    for (const id of os.characters.keys()) {
+      const tools = agentTools[id];
+      const between =
+        !agentStatuses[id] && !!tools && tools.length > 0 && tools.every((t) => t.done);
+      os.setAgentBetweenTools(id, between);
+    }
+  }, [agentTools, agentStatuses, getOfficeState]);
 
   return {
     agents,

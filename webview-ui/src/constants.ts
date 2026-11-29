@@ -227,6 +227,11 @@ export const WHATS_NEW_FADE_MS = 1000;
 export const MAX_DELTA_TIME_SEC = 0.1;
 export const WAITING_BUBBLE_DURATION_SEC = 2.0;
 export const DISMISS_BUBBLE_FAST_FADE_SEC = 0.3;
+/** How long the red "tool failed" bubble stays over an agent's head. */
+export const FAILURE_BUBBLE_DURATION_SEC = 1.5;
+/** An active agent with no tool running (between tools, the model is reasoning) shows
+ *  the "thinking" bubble only after this long, so back-to-back tool calls don't flicker it. */
+export const THINKING_BUBBLE_DELAY_SEC = 1.2;
 export const INACTIVE_SEAT_TIMER_MIN_SEC = 3.0;
 export const INACTIVE_SEAT_TIMER_RANGE_SEC = 2.0;
 export const AUTO_ON_FACING_DEPTH = 3;

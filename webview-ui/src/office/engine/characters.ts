@@ -80,6 +80,8 @@ export function createCharacter(
     isActive: true,
     seatId,
     bubbleType: null,
+    betweenTools: false,
+    thinkingSec: 0,
     bubbleTimer: 0,
     seatTimer: 0,
     isSubagent: false,
