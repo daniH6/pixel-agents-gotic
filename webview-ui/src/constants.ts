@@ -885,3 +885,28 @@ export const VERSION_NOTICE_ABOVE_PX = 34;
 
 /** Seconds of continuous planning (TodoWrite / ExitPlanMode) before the agent walks to a whiteboard. */
 export const PLANNING_ERRAND_DELAY_SEC = 3;
+
+// ── Pet social behavior (pets meeting each other and reacting to agents) ─────
+
+/** How close (Manhattan tiles) an agent must be for a pet to react to it. */
+export const PET_REACT_RADIUS_TILES = 6;
+/** Chance a nearby idle pet reacts to an agent event it has just noticed. */
+export const PET_REACT_CHANCE = 0.6;
+/** How close (Manhattan tiles) two pets must be to want to meet. */
+export const PET_MEET_RADIUS_TILES = 5;
+/** Per second, chance that an idle pet goes to greet an idle pet within range. */
+export const PET_MEET_RATE_PER_SEC = 0.08;
+/** Quiet time after an interaction ends. */
+export const PET_SOCIAL_COOLDOWN_SEC = 25;
+/** Quiet time after noticing an event but not reacting (longer than the bubbles it reacts to). */
+export const PET_REACT_RETRY_SEC = 3;
+/** How long a pet stays next to its partner or agent once it arrives. */
+export const PET_SOCIAL_HOLD_SEC = 4;
+/** A host waits this long for a visitor before giving up. */
+export const PET_MEET_WAIT_SEC = 12;
+/** Longest any interaction lasts, whatever happens. */
+export const PET_SOCIAL_MAX_SEC = 40;
+/** A startled pet runs to a tile at least this far (Manhattan) from the agent. */
+export const PET_FLEE_MIN_TILES = 5;
+/** ...and no further than this from where it started. */
+export const PET_FLEE_MAX_TILES = 10;

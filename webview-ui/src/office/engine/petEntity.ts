@@ -23,7 +23,7 @@ function randomRange(min: number, max: number): number {
 }
 
 /** Pixel center of a tile */
-function tileCenter(col: number, row: number): { x: number; y: number } {
+export function tileCenter(col: number, row: number): { x: number; y: number } {
   return {
     x: col * TILE_SIZE + TILE_SIZE / 2,
     y: row * TILE_SIZE + TILE_SIZE / 2,
@@ -31,7 +31,7 @@ function tileCenter(col: number, row: number): { x: number; y: number } {
 }
 
 /** Direction from one tile to an adjacent tile */
-function directionBetween(
+export function directionBetween(
   fromCol: number,
   fromRow: number,
   toCol: number,
@@ -46,7 +46,7 @@ function directionBetween(
 }
 
 /** Manhattan distance between two tile coords */
-function manhattanDistance(c1: number, r1: number, c2: number, r2: number): number {
+export function manhattanDistance(c1: number, r1: number, c2: number, r2: number): number {
   return Math.abs(c1 - c2) + Math.abs(r1 - r2);
 }
 
@@ -73,8 +73,8 @@ function findNearbyCharacter(pet: Pet, characters: Map<number, Character>): Char
  * Find a walkable tile adjacent (4-connected) to a character's current tile.
  * Returns the first hit in N/S/W/E scan order, or null if all neighbours are blocked.
  */
-function findAdjacentTile(
-  ch: Character,
+export function findAdjacentTile(
+  ch: { tileCol: number; tileRow: number },
   tileMap: TileTypeVal[][],
   blockedTiles: Set<string>,
 ): { col: number; row: number } | null {
@@ -91,7 +91,7 @@ function findAdjacentTile(
 }
 
 /** Advance the walk-cycle frame counter (4-step cycle). */
-function updateWalkAnimation(pet: Pet, dt: number): void {
+export function updateWalkAnimation(pet: Pet, dt: number): void {
   pet.frameTimer += dt;
   if (pet.frameTimer >= PET_WALK_FRAME_DURATION_SEC) {
     pet.frameTimer -= PET_WALK_FRAME_DURATION_SEC;
@@ -100,7 +100,7 @@ function updateWalkAnimation(pet: Pet, dt: number): void {
 }
 
 /** Advance the idle-cycle frame counter (4-step cycle, slower than walk). */
-function updateIdleAnimation(pet: Pet, dt: number): void {
+export function updateIdleAnimation(pet: Pet, dt: number): void {
   pet.frameTimer += dt;
   if (pet.frameTimer >= PET_IDLE_FRAME_DURATION_SEC) {
     pet.frameTimer -= PET_IDLE_FRAME_DURATION_SEC;
@@ -112,7 +112,7 @@ function updateIdleAnimation(pet: Pet, dt: number): void {
  * Lerp the pet along its current `path`. When it reaches the next tile,
  * shift the tile off the path and update `tileCol`/`tileRow`. Sets `dir`.
  */
-function movePetAlongPath(pet: Pet, dt: number): void {
+export function movePetAlongPath(pet: Pet, dt: number): void {
   if (pet.path.length === 0) return;
   const nextTile = pet.path[0];
   pet.dir = directionBetween(pet.tileCol, pet.tileRow, nextTile.col, nextTile.row);
@@ -159,6 +159,8 @@ export function createPet(id: string, petType: number, col: number, row: number)
     followDurationLimit: 0,
     bubbleType: null,
     bubbleTimer: 0,
+    social: null,
+    socialCooldown: 0,
   };
 }
 

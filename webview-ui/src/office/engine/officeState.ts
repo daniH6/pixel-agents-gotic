@@ -44,6 +44,7 @@ import { tickBlink } from './blink.js';
 import { createCharacter, restInChair, updateCharacter, updateHelper } from './characters.js';
 import { advanceMatrixEffect, startMatrixEffect } from './matrixEffectState.js';
 import { createPet, updatePet } from './petEntity.js';
+import { updatePetSocial } from './petSocial.js';
 import { anchorTile, closestFreeSeat } from './seatPlacement.js';
 import { updateWhiteboardErrand } from './whiteboardErrand.js';
 
@@ -281,6 +282,7 @@ export class OfficeState {
           pet.frame = 0;
           pet.frameTimer = 0;
           pet.followTargetId = null;
+          pet.social = null;
         }
       }
     }
@@ -1321,7 +1323,17 @@ export class OfficeState {
 
     // ── Pet FSM ────────────────────────────────────────────────
     for (const pet of this.pets) {
-      updatePet(pet, dt, this.walkableTiles, this.characters, this.tileMap, this.blockedTiles);
+      if (
+        !updatePetSocial(pet, dt, {
+          pets: this.pets,
+          characters: this.characters,
+          walkableTiles: this.walkableTiles,
+          tileMap: this.tileMap,
+          blockedTiles: this.blockedTiles,
+        })
+      ) {
+        updatePet(pet, dt, this.walkableTiles, this.characters, this.tileMap, this.blockedTiles);
+      }
 
       // Tick heart bubble timer (mirrors character waiting-bubble pattern)
       if (pet.bubbleType) {

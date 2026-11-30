@@ -321,6 +321,26 @@ export interface Pet {
   bubbleType: 'heart' | null;
   /** Countdown timer for the heart bubble (mirrors character waiting bubble). */
   bubbleTimer: number;
+  /** Interaction with another pet or an agent in progress, or null. */
+  social: PetSocial | null;
+  /** Seconds until this pet may start another interaction. */
+  socialCooldown: number;
+}
+
+export type PetSocialKind = 'meet-visit' | 'meet-host' | 'celebrate' | 'companion' | 'flee';
+
+export interface PetSocial {
+  kind: PetSocialKind;
+  /** The other pet (meet-*), or null. */
+  partnerId: string | null;
+  /** The agent reacted to (celebrate / companion / flee), or null. */
+  agentId: number | null;
+  /** Seconds since the interaction began. */
+  elapsed: number;
+  /** Seconds spent next to the partner / agent so far; null until arrival. */
+  held: number | null;
+  /** For flee: the tile being run to. */
+  goal: { col: number; row: number } | null;
 }
 
 /** Persisted record (lives on OfficeLayout). */
