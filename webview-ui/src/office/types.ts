@@ -218,6 +218,10 @@ export interface Character extends Blinker {
   betweenTools: boolean;
   /** Last tool of the current turn failed; turn-end bubble becomes the red X. */
   lastToolFailed: boolean;
+  /** Where the agent is walking to / standing at to plan on a whiteboard; null = no errand. */
+  errand: { col: number; row: number; dir: Direction } | null;
+  /** Seconds of continuous planning so far (starts the whiteboard errand). */
+  planningSec: number;
   /** Seconds spent between tools without a bubble showing (resets when a tool starts). */
   thinkingSec: number;
   /** Only meaningful while bubbleType === 'waiting': true when the agent went

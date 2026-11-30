@@ -882,3 +882,6 @@ export const MUSIC_VERSION_GAP_PX = 6;
 export const VERSION_LABEL_BOTTOM_PX = 10;
 /** The update notice / changelog tooltip, this far above the label's spot. */
 export const VERSION_NOTICE_ABOVE_PX = 34;
+
+/** Seconds of continuous planning (TodoWrite / ExitPlanMode) before the agent walks to a whiteboard. */
+export const PLANNING_ERRAND_DELAY_SEC = 3;

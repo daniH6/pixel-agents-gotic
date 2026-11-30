@@ -27,7 +27,7 @@ export function isReadingTool(tool: string | null): boolean {
 }
 
 /** Pixel center of a tile */
-function tileCenter(col: number, row: number): { x: number; y: number } {
+export function tileCenter(col: number, row: number): { x: number; y: number } {
   return {
     x: col * TILE_SIZE + TILE_SIZE / 2,
     y: row * TILE_SIZE + TILE_SIZE / 2,
@@ -82,6 +82,8 @@ export function createCharacter(
     bubbleType: null,
     betweenTools: false,
     lastToolFailed: false,
+    errand: null,
+    planningSec: 0,
     thinkingSec: 0,
     bubbleTimer: 0,
     seatTimer: 0,
@@ -305,7 +307,7 @@ export function updateCharacter(
 }
 
 /** Move along `ch.path` for one frame; on reaching a tile, make it the character's tile. */
-function stepAlongPath(ch: Character, dt: number): void {
+export function stepAlongPath(ch: Character, dt: number): void {
   const nextTile = ch.path[0];
   ch.dir = directionBetween(ch.tileCol, ch.tileRow, nextTile.col, nextTile.row);
 

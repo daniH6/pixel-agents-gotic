@@ -45,6 +45,7 @@ import { createCharacter, restInChair, updateCharacter, updateHelper } from './c
 import { advanceMatrixEffect, startMatrixEffect } from './matrixEffectState.js';
 import { createPet, updatePet } from './petEntity.js';
 import { anchorTile, closestFreeSeat } from './seatPlacement.js';
+import { updateWhiteboardErrand } from './whiteboardErrand.js';
 
 /** Whether a character sits in a chair: helpers stand by their lead, and a
  *  departing character is leaving. */
@@ -171,6 +172,8 @@ export class OfficeState {
    *  @param shift Optional pixel shift to apply when grid expands left/up */
   rebuildFromLayout(layout: OfficeLayout, shift?: { col: number; row: number }): void {
     this.layout = layout;
+    // A board may have moved or gone: drop any whiteboard errand in progress.
+    for (const ch of this.characters.values()) ch.errand = null;
     this.tileMap = layoutToTileMap(layout);
     this.seats = layoutToSeats(layout.furniture);
     this.seatWorkstations = pairWorkstations(this.seats, layout.furniture, getCatalogEntry);
@@ -1265,6 +1268,15 @@ export class OfficeState {
           this.tileMap,
           this.blockedTiles,
         );
+      } else if (
+        updateWhiteboardErrand(ch, dt, {
+          furniture: this.layout.furniture,
+          getEntry: getCatalogEntry,
+          tileMap: this.tileMap,
+          blockedTiles: this.blockedTiles,
+        })
+      ) {
+        // Walking to / standing at a whiteboard to plan: the errand owns this frame.
       } else {
         // Temporarily unblock own seat so character can pathfind to it
         this.withOwnSeatUnblocked(ch, () =>
