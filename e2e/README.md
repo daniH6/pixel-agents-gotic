@@ -368,8 +368,8 @@ This section is auto-generated. Do not edit between the markers; CI fails on dri
 ### `@area:pets` (3 tests)
 
 - `e2e/claude/hooks-off/pets.spec.ts:90` — pet sprites load, broadcast, and expose manifest names in the editor (Pets)
-- `e2e/claude/hooks-off/pets.spec.ts:117` — placing a pet toggles it on/off and persists across a panel reload (Pets)
-- `e2e/claude/hooks-off/pets.spec.ts:202` — clicking a pet shows a heart bubble that auto-dismisses and dismisses on re-click (Pets)
+- `e2e/claude/hooks-off/pets.spec.ts:122` — placing a pet toggles it on/off and persists across a panel reload (Pets)
+- `e2e/claude/hooks-off/pets.spec.ts:207` — clicking a pet shows a heart bubble that auto-dismisses and dismisses on re-click (Pets)
 
 <!-- END:E2E-INVENTORY -->
 
